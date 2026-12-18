@@ -490,3 +490,138 @@
     font-size: 15px;
   }
 }
+
+/* iPad mini 2 (1024x768 landscape): reduce Weather visual density while
+   keeping the clock, current conditions, hourly forecast, 5-day forecast,
+   and primary AQI/UV/wind details readable. */
+@media (width: 1024px) and (height: 768px) and (orientation: landscape) {
+  .weather-slide .dashboard-content {
+    padding-top: calc(14px + env(safe-area-inset-top));
+    padding-bottom: calc(12px + env(safe-area-inset-bottom));
+  }
+
+  .weather-slide .active-stage {
+    flex: 1;
+    min-height: 0;
+  }
+
+  .weather-slide .hero {
+    flex-shrink: 0;
+  }
+
+  .weather-slide .hero-top {
+    margin-bottom: 6px;
+  }
+
+  .weather-slide .hero-clock-digits {
+    font-size: 104px;
+  }
+
+  .weather-slide .hero-clock-colon {
+    font-size: 90px;
+  }
+
+  .weather-slide .hero-clock-ampm {
+    font-size: 28px;
+  }
+
+  .weather-slide .hero-temp {
+    font-size: 94px;
+  }
+
+  .weather-slide .hero-condition {
+    font-size: 22px;
+  }
+
+  .weather-slide .hourly-ribbon {
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+
+  .weather-slide .hourly-time {
+    font-size: 18px;
+  }
+
+  .weather-slide .hourly-icon-wrap {
+    height: 32px;
+    margin-top: 5px;
+    margin-bottom: 5px;
+  }
+
+  .weather-slide .hourly-temp {
+    font-size: 23px;
+  }
+
+  .weather-slide .hourly-sun-label {
+    font-size: 17px;
+  }
+
+  .weather-slide .insights-band {
+    flex: 1;
+    min-height: 150px;
+    margin-top: 10px;
+  }
+
+  .weather-slide .insights-sub,
+  .weather-slide .atmos-metric-divider,
+  .weather-slide .atmos-metrics .atmos-metric-box:last-child,
+  .weather-slide .daylight-block .daylight-item:nth-child(3),
+  .weather-slide .daylight-block .daylight-item:nth-child(4) {
+    display: none;
+  }
+
+  .weather-slide .insights-card {
+    padding: 12px 18px;
+  }
+
+  .weather-slide .insights-title {
+    font-size: 16px;
+  }
+
+  .weather-slide .insights-header {
+    margin-bottom: 8px;
+  }
+
+  .weather-slide .daily-day {
+    font-size: 18px;
+  }
+
+  .weather-slide .daily-icon-wrap {
+    height: 30px;
+    margin-top: 5px;
+    margin-bottom: 5px;
+  }
+
+  .weather-slide .daily-precip {
+    font-size: 13px;
+  }
+
+  .weather-slide .daily-bar-track {
+    height: 6px;
+    margin-bottom: 6px;
+  }
+
+  .weather-slide .daily-high,
+  .weather-slide .daily-low {
+    font-size: 20px;
+  }
+
+  .weather-slide .atmos-metric-num {
+    font-size: 36px;
+  }
+
+  .weather-slide .atmos-metric-tag,
+  .weather-slide .daylight-item-value,
+  .weather-slide .daylight-item-tag {
+    font-size: 16px;
+  }
+
+  .weather-slide .atmos-metric-label,
+  .weather-slide .daylight-item-label {
+    font-size: 14px;
+  }
+
+  .weather-slide .cities-grid {
+    display: none;
+  }
+}
