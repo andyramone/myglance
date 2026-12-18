@@ -39,9 +39,9 @@ interface MonthPanelProps {
   onSelect: (year: number, month: number, dateKey: string) => void;
 }
 
-// One month's 6-week grid. Skips re-rendering unless its month data, selection,
+// One month's 5-week grid. Skips re-rendering unless its month data, selection,
 // or animation class changed, so dashboard-wide re-renders (clock ticks,
-// activity) don't re-diff all 126 cells of the 3-month strip on the iPad mini 2.
+// activity) don't re-diff all 105 cells of the 3-month strip on the iPad mini 2.
 class MonthPanel extends Component<MonthPanelProps> {
   shouldComponentUpdate(next: MonthPanelProps) {
     var cur = this.props;
@@ -718,7 +718,7 @@ export function CalendarDashboard(props: CalendarDashboardProps) {
     writeHiddenCalendars(next);
   }
 
-  // Grid cells, holidays, and visible events for one month's 42-day grid
+  // Grid cells, holidays, and visible events for one month's 35-day grid
   var hiddenKey = Object.keys(hiddenCals)
     .filter(function (k) {
       return hiddenCals[k];
@@ -750,7 +750,6 @@ export function CalendarDashboard(props: CalendarDashboardProps) {
       gridCells.slice(14, 21),
       gridCells.slice(21, 28),
       gridCells.slice(28, 35),
-      gridCells.slice(35, 42),
     ];
 
     // Built-in US holidays across years spanned by the grid (handles Dec/Jan overlap)
@@ -1167,62 +1166,8 @@ export function CalendarDashboard(props: CalendarDashboardProps) {
           </div>
         </header>
 
-        {/* Main Split Body: Left Month Grid (~60%) + Right Selected Day Agenda & Calendar Toggles (~40%) */}
+        {/* Full-width selected-day agenda above the five-week month grid */}
         <div class="cal-body">
-          <section
-            class={isLoading ? 'cal-month-card cal-loading' : 'cal-month-card'}
-            aria-label="Month view"
-            onTouchStart={handleMonthTouchStart}
-            onTouchMove={handleMonthTouchMove}
-            onTouchEnd={handleMonthTouchEnd}
-            onTouchCancel={handleMonthTouchCancel}
-            onMouseDown={handleMonthMouseDown}
-            onMouseMove={handleMonthMouseMove}
-            onMouseUp={handleMonthMouseUp}
-            onMouseLeave={handleMonthMouseUp}
-            onWheel={handleMonthWheel}
-          >
-            <div class="cal-weekdays-row">
-              {WEEKDAYS_MON_START.map(function (wd, idx) {
-                return (
-                  <div
-                    key={wd}
-                    class={
-                      idx >= 5
-                        ? 'cal-weekday-label cal-weekday-weekend'
-                        : 'cal-weekday-label'
-                    }
-                  >
-                    {wd}
-                  </div>
-                );
-              })}
-            </div>
-
-            <div class="cal-weeks-viewport" ref={weeksViewportRef}>
-              <div class="cal-weeks-track" ref={weeksTrackRef}>
-                {monthModels.map(function (model, panelIdx) {
-                  var isCenter = panelIdx === 1;
-                  var panelClass = 'cal-weeks-wrap cal-weeks-panel';
-                  if (isCenter && slideDir === 'next') panelClass += ' cal-weeks-slide-next';
-                  if (isCenter && slideDir === 'prev') panelClass += ' cal-weeks-slide-prev';
-                  if (!isCenter) panelClass += ' cal-weeks-side';
-                  return (
-                    <MonthPanel
-                      key={String(model.year) + '-' + String(model.month)}
-                      model={model}
-                      className={panelClass}
-                      isCenter={isCenter}
-                      selectedDateKey={isCenter ? selectedDateKey : ''}
-                      onSelect={selectDayStable}
-                    />
-                  );
-                })}
-              </div>
-            </div>
-          </section>
-
-          {/* Right Column: Selected Day Card (top) + Separate Calendars Card (bottom) */}
           <div class="cal-right-col">
             <section class="cal-day-card" aria-label="Selected day agenda">
               <div class="cal-day-header">
@@ -1306,7 +1251,12 @@ export function CalendarDashboard(props: CalendarDashboardProps) {
                           <span class="cal-allday-badge">
                             {ev.isHoliday ? 'Holiday' : 'All Day'}
                           </span>
-                          <span class="cal-allday-title">{ev.title}</span>
+                          <span class="cal-allday-content">
+                            <span class="cal-allday-title">{ev.title}</span>
+                            {ev.location ? (
+                              <span class="cal-event-loc">{ev.location}</span>
+                            ) : null}
+                          </span>
                         </div>
                       );
                     })}
@@ -1416,6 +1366,59 @@ export function CalendarDashboard(props: CalendarDashboardProps) {
               </section>
             ) : null}
           </div>
+
+          <section
+            class={isLoading ? 'cal-month-card cal-loading' : 'cal-month-card'}
+            aria-label="Month view"
+            onTouchStart={handleMonthTouchStart}
+            onTouchMove={handleMonthTouchMove}
+            onTouchEnd={handleMonthTouchEnd}
+            onTouchCancel={handleMonthTouchCancel}
+            onMouseDown={handleMonthMouseDown}
+            onMouseMove={handleMonthMouseMove}
+            onMouseUp={handleMonthMouseUp}
+            onMouseLeave={handleMonthMouseUp}
+            onWheel={handleMonthWheel}
+          >
+            <div class="cal-weekdays-row">
+              {WEEKDAYS_MON_START.map(function (wd, idx) {
+                return (
+                  <div
+                    key={wd}
+                    class={
+                      idx >= 5
+                        ? 'cal-weekday-label cal-weekday-weekend'
+                        : 'cal-weekday-label'
+                    }
+                  >
+                    {wd}
+                  </div>
+                );
+              })}
+            </div>
+
+            <div class="cal-weeks-viewport" ref={weeksViewportRef}>
+              <div class="cal-weeks-track" ref={weeksTrackRef}>
+                {monthModels.map(function (model, panelIdx) {
+                  var isCenter = panelIdx === 1;
+                  var panelClass = 'cal-weeks-wrap cal-weeks-panel';
+                  if (isCenter && slideDir === 'next') panelClass += ' cal-weeks-slide-next';
+                  if (isCenter && slideDir === 'prev') panelClass += ' cal-weeks-slide-prev';
+                  if (!isCenter) panelClass += ' cal-weeks-side';
+                  return (
+                    <MonthPanel
+                      key={String(model.year) + '-' + String(model.month)}
+                      model={model}
+                      className={panelClass}
+                      isCenter={isCenter}
+                      selectedDateKey={isCenter ? selectedDateKey : ''}
+                      onSelect={selectDayStable}
+                    />
+                  );
+                })}
+              </div>
+            </div>
+          </section>
         </div>
       </div>
     </div>

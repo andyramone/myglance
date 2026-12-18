@@ -171,17 +171,20 @@
 /* Parallel Calendars List (directly below Selected Day card, no outer card wrapper) */
 .cal-sources-card {
   flex-shrink: 0;
-  margin-top: 10px;
+  margin-top: 7px;
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 5px;
 }
 
 .cal-toggle-row {
-  width: 100%;
+  flex: 1 1 180px;
+  min-width: 0;
   display: flex;
   flex-direction: row;
   align-items: center;
-  padding: 6px 10px;
+  padding: 5px 10px;
   border-radius: 10px;
   background-color: var(--surface-card);
   cursor: pointer;
@@ -191,7 +194,7 @@
 }
 
 .cal-toggle-row:not(:last-child) {
-  margin-bottom: 5px;
+  margin-bottom: 0;
 }
 
 .cal-toggle-row:active {
@@ -357,22 +360,23 @@
   white-space: nowrap;
 }
 
-/* Split Layout: Month Grid Left (~60%) + Day Agenda Right (~40%) */
+/* Full-width selected-day agenda above the five-week month grid */
 .cal-body {
   flex: 1;
   min-height: 0;
   display: flex;
-  flex-direction: row;
+  flex-direction: column;
+  gap: 10px;
   align-items: stretch;
   width: 100%;
 }
 
 .cal-month-card {
-  flex: 1.54;
+  flex: 1;
   min-width: 0;
+  min-height: 0;
   overflow: hidden;
-  margin-right: 14px;
-  padding: 12px 12px 10px 12px;
+  padding: 10px 12px 9px 12px;
   border-radius: 20px;
   background-color: var(--surface-ribbon);
   box-shadow: 0 8px 24px var(--card-shadow);
@@ -601,7 +605,7 @@
 
 .cal-chip {
   width: 100%;
-  padding: 2px 4px 2px 5px;
+  padding: 3px 4px 3px 5px;
   margin-bottom: 3px;
   border-radius: 4px;
   border-left: 2.5px solid #38bdf8;
@@ -616,7 +620,7 @@
 
 .cal-chip-text {
   display: block;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 500;
   line-height: 1.25;
   color: var(--text-primary);
@@ -636,21 +640,20 @@
   padding-left: 2px;
 }
 
-/* Right Column: Selected Day Card + Parallel Calendars Card */
+/* Selected Day Card + Parallel Calendars Card */
 .cal-right-col {
-  flex: 1;
+  flex: 0 0 auto;
   min-width: 0;
-  min-height: 0;
   display: flex;
   flex-direction: column;
 }
 
 .cal-day-card {
-  flex: 1;
+  flex: 0 0 190px;
   min-width: 0;
   min-height: 0;
-  padding: 16px 18px 14px 18px;
-  border-radius: 20px;
+  padding: 10px 14px;
+  border-radius: 16px;
   background-color: var(--surface-card);
   box-shadow: 0 8px 24px var(--card-shadow);
   display: flex;
@@ -658,8 +661,8 @@
 }
 
 .cal-day-header {
-  padding-bottom: 12px;
-  margin-bottom: 12px;
+  padding-bottom: 8px;
+  margin-bottom: 8px;
   border-bottom: 1px solid var(--divider-line);
   flex-shrink: 0;
 }
@@ -696,7 +699,7 @@
 }
 
 .cal-day-date-title {
-  font-size: 28px;
+  font-size: 24px;
   font-weight: 300;
   letter-spacing: -0.02em;
   color: var(--text-primary);
@@ -814,9 +817,9 @@
 .cal-allday-item {
   display: flex;
   flex-direction: row;
-  align-items: center;
-  padding: 8px 11px;
-  margin-bottom: 6px;
+  align-items: flex-start;
+  padding: 6px 10px;
+  margin-bottom: 5px;
   border-radius: 11px;
   border-left: 3px solid #38bdf8;
   background-color: rgba(255, 255, 255, 0.08);
@@ -842,6 +845,7 @@
 }
 
 .cal-allday-title {
+  display: block;
   font-size: 14px;
   font-weight: 500;
   color: var(--text-primary);
@@ -850,9 +854,14 @@
   text-overflow: ellipsis;
 }
 
+.cal-allday-content {
+  flex: 1;
+  min-width: 0;
+}
+
 .cal-event-item {
-  padding: 10px 12px;
-  margin-bottom: 8px;
+  padding: 7px 10px;
+  margin-bottom: 6px;
   border-radius: 13px;
   border-left: 3.5px solid #38bdf8;
   background-color: rgba(255, 255, 255, 0.07);
