@@ -341,13 +341,13 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Five days visible at once; swipe horizontally to see the rest of the 10-day forecast. */
+/* Seven days visible at once; swipe horizontally to see the rest of the 10-day forecast. */
 .daily-grid {
   flex: 1;
-  display: flex;
-  flex-direction: row;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(72px, calc(100% / 7));
   align-items: center;
-  justify-content: space-between;
   overflow-x: auto;
   overflow-y: hidden;
   -webkit-overflow-scrolling: touch;
