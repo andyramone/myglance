@@ -9,7 +9,7 @@ import {
   formatConditionsSummary,
   formatDailySummary,
   formatTemp,
-  formatWeekOutlook,
+  formatForecastOutlook,
   formatWind,
 } from '../utils/weather';
 import { WeatherIcon } from './WeatherIcon';
@@ -25,14 +25,20 @@ export function InsightsBand(props: InsightsBandProps) {
     return null;
   }
 
-  var daily = weather.daily ? weather.daily.slice(0, 5) : [];
-  var weekMin = 999;
-  var weekMax = -999;
+  var daily = weather.daily ? weather.daily.slice(0, 10) : [];
+  var forecastTitle =
+    daily.length >= 10
+      ? '10-Day Forecast'
+      : daily.length > 0
+        ? String(daily.length) + '-Day Forecast'
+        : 'Forecast Unavailable';
+  var forecastMin = 999;
+  var forecastMax = -999;
   for (var i = 0; i < daily.length; i++) {
-    if (daily[i].lowC < weekMin) weekMin = daily[i].lowC;
-    if (daily[i].highC > weekMax) weekMax = daily[i].highC;
+    if (daily[i].lowC < forecastMin) forecastMin = daily[i].lowC;
+    if (daily[i].highC > forecastMax) forecastMax = daily[i].highC;
   }
-  var weekSpan = Math.max(1, weekMax - weekMin);
+  var forecastSpan = Math.max(1, forecastMax - forecastMin);
 
   var aqiVal = typeof weather.usAqi === 'number' ? weather.usAqi : null;
   var aqiDesc = aqiVal !== null ? describeAQI(aqiVal) : null;
@@ -64,23 +70,45 @@ export function InsightsBand(props: InsightsBandProps) {
     props.units
   );
   var conditionsSummary = formatConditionsSummary(weather, props.units);
-  var weekOutlook = formatWeekOutlook(daily, props.units);
+  var forecastOutlook = formatForecastOutlook(daily, props.units);
+  var forecastSub = forecastOutlook;
+  if (daily.length > 5) {
+    forecastSub = forecastSub
+      ? forecastSub + ' · Swipe for later days'
+      : 'Swipe for later days';
+  }
 
   return (
-    <section class="insights-band" aria-label="5-day forecast and air conditions">
+    <section
+      class="insights-band"
+      aria-label={forecastTitle + ' and air conditions'}
+    >
       <div class="insights-card insights-forecast">
         <div class="insights-header">
-          <span class="insights-title">5-Day Forecast</span>
-          {weekOutlook ? <span class="insights-sub">{weekOutlook}</span> : null}
+          <span class="insights-title">{forecastTitle}</span>
+          {forecastSub ? <span class="insights-sub">{forecastSub}</span> : null}
         </div>
 
-        <div class="daily-grid">
+        <div
+          class="daily-grid"
+          role="region"
+          tabIndex={0}
+          aria-label="Forecast days; swipe horizontally to see more"
+        >
           {daily.map(function (day, idx) {
             var desc = describeWMO(day.weatherCode);
-            var leftPct = Math.round(((day.lowC - weekMin) / weekSpan) * 100);
+            var feelsLikeHigh =
+              typeof day.feelsLikeHighC === 'number'
+                ? formatTemp(day.feelsLikeHighC, props.units)
+                : '—';
+            var feelsLikeLow =
+              typeof day.feelsLikeLowC === 'number'
+                ? formatTemp(day.feelsLikeLowC, props.units)
+                : '—';
+            var leftPct = Math.round(((day.lowC - forecastMin) / forecastSpan) * 100);
             var widthPct = Math.max(
               14,
-              Math.round(((day.highC - day.lowC) / weekSpan) * 100)
+              Math.round(((day.highC - day.lowC) / forecastSpan) * 100)
             );
             if (leftPct + widthPct > 100) {
               widthPct = 100 - leftPct;
@@ -128,6 +156,15 @@ export function InsightsBand(props: InsightsBandProps) {
                   <span class="daily-low">{formatTemp(day.lowC, props.units)}</span>
                   <span class="daily-temp-sep" aria-hidden="true">/</span>
                   <span class="daily-high">{formatTemp(day.highC, props.units)}</span>
+                </div>
+                <div
+                  class="daily-feels"
+                  title={'Feels-like high ' + feelsLikeHigh + ', low ' + feelsLikeLow}
+                >
+                  <span class="daily-feels-label">Feels</span>
+                  {feelsLikeHigh}
+                  <span class="daily-temp-sep" aria-hidden="true">/</span>
+                  {feelsLikeLow}
                 </div>
               </div>
             );

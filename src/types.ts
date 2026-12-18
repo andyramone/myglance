@@ -124,6 +124,8 @@ export interface DailyForecast {
   weatherCode: number;
   highC: number;
   lowC: number;
+  feelsLikeHighC?: number;
+  feelsLikeLowC?: number;
   precipProbMax: number;
   precipSumMm?: number;
   uvIndexMax: number;

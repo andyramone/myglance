@@ -284,7 +284,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Row 2: Middle Insights Band (5-Day Forecast + Air & Conditions) */
+/* Row 2: Middle Insights Band (10-Day Forecast + Air & Conditions) */
 .insights-band {
   flex: 1;
   min-height: 0;
@@ -341,17 +341,26 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* 5-Day Forecast Columns */
+/* Five days visible at once; swipe horizontally to see the rest of the 10-day forecast. */
 .daily-grid {
   flex: 1;
   display: flex;
   flex-direction: row;
   align-items: center;
   justify-content: space-between;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x;
+  scrollbar-width: none;
+}
+
+.daily-grid::-webkit-scrollbar {
+  display: none;
 }
 
 .daily-col {
-  flex: 1;
+  flex: 0 0 20%;
   min-width: 0;
   display: flex;
   flex-direction: column;
@@ -428,6 +437,20 @@
   font-size: 14px;
   font-weight: 400;
   color: var(--text-muted);
+}
+
+.daily-feels {
+  margin-top: 3px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.daily-feels-label {
+  margin-right: 4px;
+  color: var(--text-secondary);
 }
 
 /* Air Quality & Daylight Panel */
