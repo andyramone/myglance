@@ -3,6 +3,7 @@ package handler
 import (
 	"bytes"
 	"encoding/json"
+	"fmt"
 	"io"
 	"math"
 	"net/http"
@@ -84,14 +85,16 @@ func TestWeatherHandlerEndToEnd(t *testing.T) {
 			"minutely_15": {"time":["2026-11-19T22:00","2026-11-19T22:15","2026-11-19T22:30"],"precipitation":[0,0,0.25]},
 			"hourly": {"time":["2026-11-19T22:00","2026-11-19T23:00","2026-11-20T00:00"],"temperature_2m":[14,13,12],"weather_code":[2,2,1],"precipitation_probability":[10,5,0],"is_day":[0,0,0]},
 			"daily": {
-				"time":["2026-11-18","2026-11-19","2026-11-20","2026-11-21","2026-11-22","2026-11-23"],
-				"weather_code":[0,2,0,1,61,0],
-				"temperature_2m_max":[22.5,20.5,21.0,19.5,16.0,18.5],
-				"temperature_2m_min":[10.0,9.0,8.5,9.5,10.0,8.0],
-				"precipitation_probability_max":[0,10,0,5,75,0],
-				"precipitation_sum":[0,0,0,0.2,8.5,0],
-				"sunshine_duration":[30000,27000,31000,28000,10000,29000],
-				"uv_index_max":[4.0,3.8,4.1,3.5,2.2,4.0],
+				"time":["2026-11-18","2026-11-19","2026-11-20","2026-11-21","2026-11-22","2026-11-23","2026-11-24","2026-11-25","2026-11-26","2026-11-27","2026-11-28"],
+				"weather_code":[0,2,0,1,61,0,1,2,3,0,1],
+				"temperature_2m_max":[22.5,20.5,21.0,19.5,16.0,18.5,18.0,19.0,17.0,15.0,16.0],
+				"temperature_2m_min":[10.0,9.0,8.5,9.5,10.0,8.0,8.0,9.0,10.0,7.0,9.0],
+				"apparent_temperature_max":[21.0,19.5,20.0,18.0,14.0,17.0,17.0,18.0,16.0,14.0,15.0],
+				"apparent_temperature_min":[8.5,8.0,7.5,8.5,8.0,7.0,7.0,8.0,9.0,6.0,8.0],
+				"precipitation_probability_max":[0,10,0,5,75,0,10,5,5,0,0],
+				"precipitation_sum":[0,0,0,0.2,8.5,0,0,0,0,0,0],
+				"sunshine_duration":[30000,27000,31000,28000,10000,29000,28000,29000,30000,31000,29000],
+				"uv_index_max":[4.0,3.8,4.1,3.5,2.2,4.0,3.8,3.7,3.6,3.9,3.8],
 				"sunrise":["2026-11-18T06:50","2026-11-19T06:51"],
 				"sunset":["2026-11-18T16:55","2026-11-19T16:54"]
 			}
@@ -157,12 +160,16 @@ func TestWeatherHandlerEndToEnd(t *testing.T) {
 	]`
 
 	origClient := weatherHTTPClient
+	var dailyRequest, forecastDaysRequest string
 	weatherHTTPClient = &http.Client{
 		Transport: roundTripFunc(func(r *http.Request) (*http.Response, error) {
 			count := len(strings.Split(r.URL.Query().Get("latitude"), ","))
 			basePayload := mockForecast
 			if strings.Contains(r.URL.String(), "air-quality") {
 				basePayload = mockAir
+			} else {
+				dailyRequest = r.URL.Query().Get("daily")
+				forecastDaysRequest = r.URL.Query().Get("forecast_days")
 			}
 			var items []json.RawMessage
 			_ = json.Unmarshal([]byte(basePayload), &items)
@@ -199,10 +206,24 @@ func TestWeatherHandlerEndToEnd(t *testing.T) {
 	if len(parsed.Weather) != 8 {
 		t.Fatalf("expected 8 cities weather, got %d", len(parsed.Weather))
 	}
+	if forecastDaysRequest != "10" ||
+		!strings.Contains(dailyRequest, "apparent_temperature_max") ||
+		!strings.Contains(dailyRequest, "apparent_temperature_min") {
+		t.Fatalf("expected 10-day apparent temperature request, got forecast_days=%q daily=%q", forecastDaysRequest, dailyRequest)
+	}
 
 	sv := parsed.Weather[0]
-	if len(sv.Daily) != 5 || sv.Daily[0].Date != "2026-11-19" {
-		t.Fatalf("expected 5 daily entries starting today (2026-11-19), got %+v", sv.Daily)
+	if len(sv.Daily) != 10 || sv.Daily[0].Date != "2026-11-19" ||
+		sv.Daily[9].Date != "2026-11-28" {
+		t.Fatalf("expected 10 daily entries starting today (2026-11-19), got %+v", sv.Daily)
+	}
+	if sv.Daily[0].FeelsLikeHighC == nil || *sv.Daily[0].FeelsLikeHighC != 19.5 ||
+		sv.Daily[0].FeelsLikeLowC == nil || *sv.Daily[0].FeelsLikeLowC != 8.0 {
+		t.Fatalf("expected today's apparent temperature high/low to be 19.5/8.0 C, got %+v", sv.Daily[0])
+	}
+	if parsed.Weather[1].Daily[0].FeelsLikeHighC != nil ||
+		parsed.Weather[1].Daily[0].FeelsLikeLowC != nil {
+		t.Fatalf("expected missing apparent temperatures to remain unavailable, got %+v", parsed.Weather[1].Daily[0])
 	}
 	if sv.Sunrise != "06:51" || sv.RainNowcast != "Rain in ~30 min" {
 		t.Fatalf("unexpected sunnyvale enriched fields: %+v", sv)
@@ -228,5 +249,32 @@ func TestWeatherHandlerEndToEnd(t *testing.T) {
 	WeatherHandler(rec2, req2)
 	if rec2.Code != http.StatusOK {
 		t.Fatalf("expected stale cache 200 on upstream failure, got %d: %s", rec2.Code, rec2.Body.String())
+	}
+}
+
+func TestExtractDailyForecastReturnsTenDays(t *testing.T) {
+	daily := omDaily{
+		Time:                   make([]string, 11),
+		ApparentTemperatureMax: make([]*float64, 11),
+		ApparentTemperatureMin: make([]*float64, 11),
+	}
+	for i := range daily.Time {
+		daily.Time[i] = fmt.Sprintf("2026-11-%02d", i+18)
+		high, low := float64(i+20), float64(i+10)
+		daily.ApparentTemperatureMax[i] = &high
+		daily.ApparentTemperatureMin[i] = &low
+	}
+	daily.ApparentTemperatureMax[4] = nil
+
+	got := extractDailyForecast(daily, 1, 10)
+	if len(got) != 10 || got[0].Date != "2026-11-19" || got[9].Date != "2026-11-28" {
+		t.Fatalf("expected 10 days starting today, got %+v", got)
+	}
+	if got[0].FeelsLikeHighC == nil || *got[0].FeelsLikeHighC != 21 ||
+		got[0].FeelsLikeLowC == nil || *got[0].FeelsLikeLowC != 11 {
+		t.Fatalf("expected first day's feels-like high/low to be 21/11 C, got %+v", got[0])
+	}
+	if got[3].FeelsLikeHighC != nil || got[3].FeelsLikeLowC == nil {
+		t.Fatalf("expected missing apparent high to remain unavailable, got %+v", got[3])
 	}
 }

@@ -43,13 +43,15 @@ type HourlyForecast struct {
 }
 
 type DailyForecast struct {
-	Date          string  `json:"date"`
-	WeatherCode   int     `json:"weatherCode"`
-	HighC         float64 `json:"highC"`
-	LowC          float64 `json:"lowC"`
-	PrecipProbMax int     `json:"precipProbMax"`
-	PrecipSumMm   float64 `json:"precipSumMm,omitempty"`
-	UVIndexMax    float64 `json:"uvIndexMax"`
+	Date             string   `json:"date"`
+	WeatherCode      int      `json:"weatherCode"`
+	HighC            float64  `json:"highC"`
+	LowC             float64  `json:"lowC"`
+	FeelsLikeHighC   *float64 `json:"feelsLikeHighC,omitempty"`
+	FeelsLikeLowC    *float64 `json:"feelsLikeLowC,omitempty"`
+	PrecipProbMax    int      `json:"precipProbMax"`
+	PrecipSumMm      float64  `json:"precipSumMm,omitempty"`
+	UVIndexMax       float64  `json:"uvIndexMax"`
 }
 
 type CityWeather struct {
@@ -122,16 +124,18 @@ type omHourly struct {
 }
 
 type omDaily struct {
-	Time                        []string  `json:"time"`
-	WeatherCode                 []int     `json:"weather_code"`
-	Temperature2mMax            []float64 `json:"temperature_2m_max"`
-	Temperature2mMin            []float64 `json:"temperature_2m_min"`
-	PrecipitationProbabilityMax []int     `json:"precipitation_probability_max"`
-	PrecipitationSum            []float64 `json:"precipitation_sum"`
-	SunshineDuration            []float64 `json:"sunshine_duration"`
-	UVIndexMax                  []float64 `json:"uv_index_max"`
-	Sunrise                     []string  `json:"sunrise"`
-	Sunset                      []string  `json:"sunset"`
+	Time                        []string   `json:"time"`
+	WeatherCode                 []int      `json:"weather_code"`
+	Temperature2mMax            []float64  `json:"temperature_2m_max"`
+	Temperature2mMin            []float64  `json:"temperature_2m_min"`
+	ApparentTemperatureMax      []*float64 `json:"apparent_temperature_max"`
+	ApparentTemperatureMin      []*float64 `json:"apparent_temperature_min"`
+	PrecipitationProbabilityMax []int      `json:"precipitation_probability_max"`
+	PrecipitationSum            []float64  `json:"precipitation_sum"`
+	SunshineDuration            []float64  `json:"sunshine_duration"`
+	UVIndexMax                  []float64  `json:"uv_index_max"`
+	Sunrise                     []string   `json:"sunrise"`
+	Sunset                      []string   `json:"sunset"`
 }
 
 // Open-Meteo Air Quality raw response structures.
@@ -254,7 +258,7 @@ func fetchAllWeather(cities []config.CityConfig) ([]CityWeather, error) {
 
 	wg.Add(2)
 
-	// 1. Forecast + yesterday comparison (past_days=1) + 15-min rain nowcast + 5-day daily
+	// 1. Forecast + yesterday comparison (past_days=1) + 15-min rain nowcast + 10-day daily
 	go func() {
 		defer wg.Done()
 		params := url.Values{}
@@ -264,9 +268,9 @@ func fetchAllWeather(cities []config.CityConfig) ([]CityWeather, error) {
 		params.Set("current", "temperature_2m,apparent_temperature,dew_point_2m,relative_humidity_2m,weather_code,wind_speed_10m,visibility,is_day,cloud_cover")
 		params.Set("minutely_15", "precipitation")
 		params.Set("hourly", "temperature_2m,weather_code,precipitation_probability,is_day")
-		params.Set("daily", "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,sunshine_duration,uv_index_max,sunrise,sunset")
+		params.Set("daily", "weather_code,temperature_2m_max,temperature_2m_min,apparent_temperature_max,apparent_temperature_min,precipitation_probability_max,precipitation_sum,sunshine_duration,uv_index_max,sunrise,sunset")
 		params.Set("past_days", "1")
-		params.Set("forecast_days", "5")
+		params.Set("forecast_days", "10")
 		params.Set("temperature_unit", "celsius")
 		params.Set("wind_speed_unit", "kmh")
 
@@ -418,7 +422,7 @@ func mapLocationWeather(cityID string, loc omLocation, air *omAirLocation) CityW
 		PM25:                pm25,
 		UVIndex:             uvIndex,
 		Hourly:              extractNextHours(loc.Current.Time, loc.Hourly, 24),
-		Daily:               extractDailyForecast(loc.Daily, todayIdx, 5),
+		Daily:               extractDailyForecast(loc.Daily, todayIdx, 10),
 	}
 }
 
@@ -532,6 +536,13 @@ func extractDailyForecast(daily omDaily, startIdx int, limit int) []DailyForecas
 		if i < len(daily.Temperature2mMin) {
 			lowC = daily.Temperature2mMin[i]
 		}
+		var feelsLikeHighC, feelsLikeLowC *float64
+		if i < len(daily.ApparentTemperatureMax) {
+			feelsLikeHighC = daily.ApparentTemperatureMax[i]
+		}
+		if i < len(daily.ApparentTemperatureMin) {
+			feelsLikeLowC = daily.ApparentTemperatureMin[i]
+		}
 		var precip int
 		if i < len(daily.PrecipitationProbabilityMax) {
 			precip = daily.PrecipitationProbabilityMax[i]
@@ -545,13 +556,15 @@ func extractDailyForecast(daily omDaily, startIdx int, limit int) []DailyForecas
 			uv = daily.UVIndexMax[i]
 		}
 		out = append(out, DailyForecast{
-			Date:          daily.Time[i],
-			WeatherCode:   code,
-			HighC:         highC,
-			LowC:          lowC,
-			PrecipProbMax: precip,
-			PrecipSumMm:   precipSum,
-			UVIndexMax:    uv,
+			Date:           daily.Time[i],
+			WeatherCode:    code,
+			HighC:          highC,
+			LowC:           lowC,
+			FeelsLikeHighC: feelsLikeHighC,
+			FeelsLikeLowC:  feelsLikeLowC,
+			PrecipProbMax:  precip,
+			PrecipSumMm:    precipSum,
+			UVIndexMax:     uv,
 		})
 	}
 	return out

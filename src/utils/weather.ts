@@ -184,7 +184,10 @@ export function formatDailySummary(
  * shown on the Air & Conditions card). Priority: the next wet spell, then a
  * notable temperature swing, then a dry stretch; null when nothing stands out.
  */
-export function formatWeekOutlook(daily: DailyForecast[], units: TempUnit): string | null {
+export function formatForecastOutlook(
+  daily: DailyForecast[],
+  units: TempUnit
+): string | null {
   if (!daily || daily.length < 2) return null;
   var ahead = daily.slice(1);
 
