@@ -39,7 +39,7 @@ export function getTodayParts(nowMs: number): {
   return { year: y, month: m, day: day, dateKey: toDateKey(y, m, day) };
 }
 
-/** Builds a fixed 35-day Monday-to-Sunday grid, starting with the current week for this month. */
+/** Builds a fixed 28-day Monday-to-Sunday grid, starting with the current week for this month. */
 export function buildMonthGridMonday(
   year: number,
   month: number,
@@ -54,7 +54,7 @@ export function buildMonthGridMonday(
   var offset = (anchor.getDay() + 6) % 7;
   var first = new Date(anchor.getFullYear(), anchor.getMonth(), anchor.getDate() - offset);
   var cells: CalendarDayCell[] = [];
-  for (var i = 0; i < 35; i++) {
+  for (var i = 0; i < 28; i++) {
     var d = new Date(first.getFullYear(), first.getMonth(), first.getDate() + i);
     var cy = d.getFullYear();
     var cm = d.getMonth() + 1;
