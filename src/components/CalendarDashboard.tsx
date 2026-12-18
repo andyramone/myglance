@@ -6,9 +6,7 @@ import {
   buildMonthGridMonday,
   diffDateKeys,
   formatEventTimeRange,
-  formatRelativeDayLabel,
   formatTripCountdown,
-  getChineseLunarDate,
   getNextUpcomingHoliday,
   getTodayParts,
   getUSHolidaysForYear,
@@ -17,7 +15,6 @@ import {
 } from '../utils/calendar';
 import type { USHolidayInfo } from '../utils/calendar';
 import {
-  MONTHS_LONG as MONTHS_FULL,
   MONTHS_SHORT,
   WEEKDAYS_LONG as WEEKDAYS_FULL,
 } from '../utils/time';
@@ -39,9 +36,9 @@ interface MonthPanelProps {
   onSelect: (year: number, month: number, dateKey: string) => void;
 }
 
-// One month's 5-week grid. Skips re-rendering unless its month data, selection,
+// One month's 4-week grid. Skips re-rendering unless its month data, selection,
 // or animation class changed, so dashboard-wide re-renders (clock ticks,
-// activity) don't re-diff all 105 cells of the 3-month strip on the iPad mini 2.
+// activity) don't re-diff all 84 cells of the 3-month strip on the iPad mini 2.
 class MonthPanel extends Component<MonthPanelProps> {
   shouldComponentUpdate(next: MonthPanelProps) {
     var cur = this.props;
@@ -66,8 +63,7 @@ class MonthPanel extends Component<MonthPanelProps> {
                     var cellEvents = model.eventsByDate[cell.dateKey] || [];
                     var holidayInfo = model.holidaysByDate[cell.dateKey];
                     var isDayOff = Boolean(holidayInfo && holidayInfo.isDayOff);
-                    var lunar = getChineseLunarDate(cell.year, cell.month, cell.day);
-                    var visibleChips = cellEvents.slice(0, 2);
+                    var visibleChips = cellEvents.slice(0, 4);
                     var extraCount = cellEvents.length - visibleChips.length;
 
                     var cellClass = 'cal-cell';
@@ -104,19 +100,6 @@ class MonthPanel extends Component<MonthPanelProps> {
                           >
                             {cell.day}
                           </span>
-                          {lunar ? (
-                            <span
-                              class={
-                                lunar.isFestival
-                                  ? 'cal-lunar-tag cal-lunar-fest'
-                                  : lunar.isSolarTerm
-                                    ? 'cal-lunar-tag cal-lunar-term'
-                                    : 'cal-lunar-tag'
-                              }
-                            >
-                              {lunar.label}
-                            </span>
-                          ) : null}
                         </div>
 
                         <div class="cal-cell-events">
@@ -718,7 +701,7 @@ export function CalendarDashboard(props: CalendarDashboardProps) {
     writeHiddenCalendars(next);
   }
 
-  // Grid cells, holidays, and visible events for one month's 35-day grid
+  // Grid cells, holidays, and visible events for one month's 28-day grid
   var hiddenKey = Object.keys(hiddenCals)
     .filter(function (k) {
       return hiddenCals[k];
@@ -744,13 +727,10 @@ export function CalendarDashboard(props: CalendarDashboardProps) {
 
   function computeMonthModel(year: number, month: number, monthData: CalendarResponse | null): MonthModel {
     var gridCells = buildMonthGridMonday(year, month, today.dateKey);
-    var weekRows = [
-      gridCells.slice(0, 7),
-      gridCells.slice(7, 14),
-      gridCells.slice(14, 21),
-      gridCells.slice(21, 28),
-      gridCells.slice(28, 35),
-    ];
+    var weekRows: MonthModel['weekRows'] = [];
+    for (var weekStart = 0; weekStart < gridCells.length; weekStart += 7) {
+      weekRows.push(gridCells.slice(weekStart, weekStart + 7));
+    }
 
     // Built-in US holidays across years spanned by the grid (handles Dec/Jan overlap)
     var holidaysByDate: { [dateKey: string]: USHolidayInfo } = {};
@@ -818,8 +798,6 @@ export function CalendarDashboard(props: CalendarDashboardProps) {
   var selParts = parseDateKey(selectedDateKey);
   var selDateObj = new Date(selParts.year, selParts.month - 1, selParts.day);
   var selWeekday = WEEKDAYS_FULL[selDateObj.getDay()];
-  var selRelative = formatRelativeDayLabel(selectedDateKey, today.dateKey);
-  var selLunar = getChineseLunarDate(selParts.year, selParts.month, selParts.day);
   var selEvents = eventsByDate[selectedDateKey] || [];
 
   var selAllDay: CalendarEvent[] = [];
@@ -923,12 +901,11 @@ export function CalendarDashboard(props: CalendarDashboardProps) {
       <div class="cal-backdrop" aria-hidden="true" />
 
       <div class="dashboard-content cal-content">
-        {/* Top Bar: Month/Year Left + Unified Centered Nav & Refresh Pill */}
+        {/* Selected date at upper left with centered month navigation */}
         <header class="cal-header">
           <div class="cal-header-left">
             <h1 class="cal-month-title">
-              {MONTHS_FULL[viewMonth - 1]}{' '}
-              <span class="cal-year-num">{viewYear}</span>
+              {selWeekday}, {MONTHS_SHORT[selParts.month - 1]} {selParts.day}, {selParts.year}
             </h1>
           </div>
 
@@ -1166,52 +1143,18 @@ export function CalendarDashboard(props: CalendarDashboardProps) {
           </div>
         </header>
 
-        {/* Full-width selected-day agenda above the five-week month grid */}
+        {/* Full-width selected-day agenda above the four-week month grid */}
         <div class="cal-body">
           <div class="cal-right-col">
             <section class="cal-day-card" aria-label="Selected day agenda">
               <div class="cal-day-header">
-                <div class="cal-day-eyebrow-row">
-                  <span class="cal-day-weekday">{selWeekday}</span>
-                  {selRelative ? (
-                    <span
-                      class={
-                        selectedDateKey === today.dateKey
-                          ? 'cal-rel-pill cal-rel-today'
-                          : 'cal-rel-pill'
-                      }
-                    >
-                      {selRelative}
-                    </span>
-                  ) : null}
-                </div>
-
-                <div class="cal-day-date-title">
-                  {MONTHS_SHORT[selParts.month - 1]} {selParts.day}, {selParts.year}
-                </div>
-
-                <div class="cal-day-sub-row">
-                  {selLunar ? (
-                    <span
-                      class={
-                        selLunar.isFestival
-                          ? 'cal-day-lunar cal-lunar-fest'
-                          : selLunar.isSolarTerm
-                            ? 'cal-day-lunar cal-lunar-term'
-                            : 'cal-day-lunar'
-                      }
-                    >
-                      {selLunar.fullLabel}
-                    </span>
-                  ) : null}
-                  <span class="cal-day-count">
-                    {selEvents.length === 0
-                      ? 'No events'
-                      : selEvents.length === 1
-                        ? '1 event'
-                        : String(selEvents.length) + ' events'}
-                  </span>
-                </div>
+                <span class="cal-day-count">
+                  {selEvents.length === 0
+                    ? 'No events'
+                    : selEvents.length === 1
+                      ? '1 event'
+                      : String(selEvents.length) + ' events'}
+                </span>
               </div>
 
               {upNextInfo ? (
@@ -1251,12 +1194,10 @@ export function CalendarDashboard(props: CalendarDashboardProps) {
                           <span class="cal-allday-badge">
                             {ev.isHoliday ? 'Holiday' : 'All Day'}
                           </span>
-                          <span class="cal-allday-content">
-                            <span class="cal-allday-title">{ev.title}</span>
-                            {ev.location ? (
-                              <span class="cal-event-loc">{ev.location}</span>
-                            ) : null}
-                          </span>
+                          <span class="cal-allday-title">{ev.title}</span>
+                          {ev.location ? (
+                            <span class="cal-allday-loc">{ev.location}</span>
+                          ) : null}
                         </div>
                       );
                     })}
@@ -1283,19 +1224,19 @@ export function CalendarDashboard(props: CalendarDashboardProps) {
                           class={itemClass}
                           style={{ borderLeftColor: ev.color || '#38bdf8' }}
                         >
-                          <div class="cal-event-time-row">
+                          <div class="cal-event-row">
                             <span class="cal-event-time">
                               {formatEventTimeRange(ev, props.timeFormat)}
                             </span>
                             {isNow ? <span class="cal-now-pill">NOW</span> : null}
+                            <span class="cal-event-title">{ev.title}</span>
+                            {ev.location ? (
+                              <span class="cal-event-loc">{ev.location}</span>
+                            ) : null}
                             {multiCal && ev.calendarName ? (
                               <span class="cal-event-cal">{ev.calendarName}</span>
                             ) : null}
                           </div>
-                          <div class="cal-event-title">{ev.title}</div>
-                          {ev.location ? (
-                            <div class="cal-event-loc">{ev.location}</div>
-                          ) : null}
                         </div>
                       );
                     })}
