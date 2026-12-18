@@ -67,12 +67,12 @@
   },
   "cities": [
     {
-      "id": "sunnyvale",
-      "name": "Sunnyvale",
-      "region": "CA",
-      "lat": 37.3688,
-      "lon": -122.0363,
-      "timezone": "America/Los_Angeles"
+      "id": "warsaw",
+      "name": "Warsaw",
+      "region": "Poland",
+      "lat": 52.2297,
+      "lon": 21.0117,
+      "timezone": "Europe/Poland"
     },
     {
       "id": "los-angeles",
