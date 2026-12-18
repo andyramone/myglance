@@ -491,9 +491,9 @@
   }
 }
 
-/* iPad mini 2 (1024x768 landscape): use the available width for clear,
-   full-width forecast and conditions bands beneath the enlarged hero. */
-@media (width: 1024px) and (height: 768px) and (orientation: landscape) {
+/* Tablet landscape: use the available width for clear, full-width forecast
+   and conditions bands beneath the enlarged hero. */
+@media (min-width: 768px) and (max-width: 1200px) and (min-height: 600px) and (orientation: landscape) {
   .weather-slide .dashboard-content {
     padding-top: calc(14px + env(safe-area-inset-top));
     padding-bottom: calc(12px + env(safe-area-inset-bottom));
