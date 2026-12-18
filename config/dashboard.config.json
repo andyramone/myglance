@@ -18,10 +18,10 @@
   },
   "slides": {
     "weather": true,
-    "stocks": true,
+    "stocks": false,
     "calendar": true,
-    "world": true,
-    "news": true,
+    "world": false,
+    "news": false,
     "photos": true
   },
   "carousel": {
