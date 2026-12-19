@@ -90,6 +90,72 @@ const PAGES = [
         })
       );
     })()`,
+    responsiveViewportHeight: 650,
+    responsiveCheck: `(() => {
+      const heroTop = document.querySelector('.hero-top');
+      const columns = ['.hero-left', '.hero-clock-center', '.hero-right']
+        .map((selector) => document.querySelector(selector))
+        .filter(Boolean)
+        .map((el) => el.getBoundingClientRect());
+      const grid = document.querySelector('.daily-grid');
+      const forecast = document.querySelector('.insights-forecast');
+      const atmosphere = document.querySelector('.insights-atmosphere');
+      const content = document.querySelector('.weather-slide .dashboard-content');
+      const days = Array.from(document.querySelectorAll('.daily-col')).slice(0, 7);
+      const metrics = Array.from(document.querySelectorAll('.atmos-metric-box'));
+      if (
+        !heroTop ||
+        getComputedStyle(heroTop).display !== 'grid' ||
+        columns.length !== 3 ||
+        !grid ||
+        !forecast ||
+        !atmosphere ||
+        !content ||
+        days.length !== 7 ||
+        metrics.length !== 2 ||
+        !document.querySelector('.hero-condition') ||
+        !document.querySelector('.hero-weather-details .hero-meta-row')
+      ) {
+        return false;
+      }
+      const gridRect = grid.getBoundingClientRect();
+      const forecastRect = forecast.getBoundingClientRect();
+      const atmosphereRect = atmosphere.getBoundingClientRect();
+      const contentRect = content.getBoundingClientRect();
+      return (
+        Math.max(...columns.map((rect) => rect.width)) -
+          Math.min(...columns.map((rect) => rect.width)) < 2 &&
+        metrics.every((metric) => {
+          const label = metric.querySelector('.atmos-metric-label');
+          const value = metric.querySelector('.atmos-metric-value-row');
+          if (!label || !value || getComputedStyle(metric).flexDirection !== 'row') return false;
+          const labelRect = label.getBoundingClientRect();
+          const valueRect = value.getBoundingClientRect();
+          return (
+            Math.abs(
+              labelRect.top + labelRect.height / 2 -
+                valueRect.top - valueRect.height / 2
+            ) < 1
+          );
+        }) &&
+        forecastRect.bottom <= atmosphereRect.top &&
+        atmosphereRect.bottom <= contentRect.bottom + 1 &&
+        days.every((day) => {
+          const feels = day.querySelector('.daily-feels');
+          if (!feels) return false;
+          const dayRect = day.getBoundingClientRect();
+          const rect = feels.getBoundingClientRect();
+          return (
+            rect.height > 0 &&
+            rect.left >= dayRect.left - 1 &&
+            rect.right <= dayRect.right + 1 &&
+            rect.bottom <= dayRect.bottom + 1 &&
+            rect.bottom <= gridRect.bottom + 1 &&
+            rect.bottom <= forecastRect.bottom + 1
+          );
+        })
+      );
+    })()`,
     settleMs: 1600,
   },
   {
@@ -566,6 +632,35 @@ async function main() {
         console.warn(`Warning: "${page.name}" timed out waiting for ready state; capturing anyway.`);
       }
       await sleep(page.settleMs);
+
+      if (page.responsiveCheck) {
+        await cdp.send('Emulation.setDeviceMetricsOverride', {
+          width: VIEWPORT.width,
+          height: page.responsiveViewportHeight,
+          deviceScaleFactor: VIEWPORT.deviceScaleFactor,
+          mobile: false,
+        });
+        await sleep(200);
+        const check = await cdp.send('Runtime.evaluate', {
+          expression: page.responsiveCheck,
+          returnByValue: true,
+        });
+        if (check?.result?.value !== true) {
+          throw new Error(
+            `"${page.name}" layout assertion failed at ${VIEWPORT.width}x${page.responsiveViewportHeight}`
+          );
+        }
+        await cdp.send('Emulation.setDeviceMetricsOverride', {
+          width: VIEWPORT.width,
+          height: VIEWPORT.height,
+          deviceScaleFactor: VIEWPORT.deviceScaleFactor,
+          mobile: false,
+        });
+        await sleep(200);
+        console.log(
+          `Verified "${page.name}" layout at ${VIEWPORT.width}x${page.responsiveViewportHeight}`
+        );
+      }
 
       const shot = await cdp.send('Page.captureScreenshot', {
         format: 'jpeg',

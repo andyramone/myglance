@@ -233,10 +233,6 @@ export function HeroSpotlight(props: HeroSpotlightProps) {
   return (
     <section class="hero">
       <div class="hero-top">
-        {props.controls ? (
-          <div class="hero-top-center">{props.controls}</div>
-        ) : null}
-
         <div class="hero-left">
           <div class="hero-location-row">
             <span
@@ -255,14 +251,19 @@ export function HeroSpotlight(props: HeroSpotlightProps) {
             ) : null}
           </div>
 
+          <div class="hero-date">{clock.longDate}</div>
+        </div>
+
+        <div class="hero-clock-center">
+          {props.controls ? (
+            <div class="hero-top-center">{props.controls}</div>
+          ) : null}
           <div class="hero-clock-row">
             <span class="hero-clock-digits">{clock.hoursDisplay}</span>
             <span class="hero-clock-colon">:</span>
             <span class="hero-clock-digits">{clock.minutesDisplay}</span>
             {clock.ampm ? <span class="hero-clock-ampm">{clock.ampm}</span> : null}
           </div>
-
-          <div class="hero-date">{clock.longDate}</div>
         </div>
 
         <div class="hero-right">
@@ -272,24 +273,23 @@ export function HeroSpotlight(props: HeroSpotlightProps) {
                 <WeatherIcon kind={desc.kind} isDay={weather.isDay} size={74} />
                 <span class="hero-temp">{formatTemp(weather.tempC, units)}</span>
               </div>
-              <div class="hero-condition">{desc.label}</div>
-              <div class="hero-meta-row">
-                <span class="hero-meta-item">
-                  Feels {formatTemp(weather.feelsLikeC, units)}
-                </span>
-                <span class="hero-meta-sep">·</span>
-                <span class="hero-meta-item">
-                  H {formatTemp(weather.highC, units)}
-                </span>
-                <span class="hero-meta-sep">·</span>
-                <span class="hero-meta-item">
-                  L {formatTemp(weather.lowC, units)}
-                </span>
-                {deltaText ? (
-                  <span>
-                    <span class="hero-meta-sep">·</span>
-                    <span class="hero-meta-item">{deltaText}</span>
+              <div class="hero-weather-details">
+                <div class="hero-condition">{desc.label}</div>
+                <div class="hero-meta-row">
+                  <span class="hero-meta-item">
+                    Feels {formatTemp(weather.feelsLikeC, units)}
                   </span>
+                  <span class="hero-meta-sep">·</span>
+                  <span class="hero-meta-item">
+                    H {formatTemp(weather.highC, units)}
+                  </span>
+                  <span class="hero-meta-sep">·</span>
+                  <span class="hero-meta-item">
+                    L {formatTemp(weather.lowC, units)}
+                  </span>
+                </div>
+                {deltaText ? (
+                  <div class="hero-meta-row hero-meta-delta">{deltaText}</div>
                 ) : null}
               </div>
             </div>
