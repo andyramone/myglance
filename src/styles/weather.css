@@ -6,14 +6,14 @@
 
 .hero-top {
   position: relative;
-  display: flex;
-  flex-direction: row;
-  align-items: flex-end;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
   margin-bottom: 12px;
 }
 
 .hero-left {
+  min-width: 0;
   display: flex;
   flex-direction: column;
 }
@@ -77,8 +77,26 @@
   display: flex;
   flex-direction: row;
   align-items: baseline;
+  justify-content: center;
   line-height: 0.9;
+  white-space: nowrap;
   text-shadow: var(--hero-shadow);
+}
+
+.hero-clock-center {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.hero-clock-center .hero-top-center {
+  position: static;
+  top: auto;
+  left: auto;
+  transform: none;
+  margin-bottom: 4px;
 }
 
 .hero-clock-digits {
@@ -124,6 +142,9 @@
 }
 
 .hero-right {
+  min-width: 0;
+  width: 100%;
+  justify-self: end;
   text-align: right;
   display: flex;
   flex-direction: column;
@@ -131,6 +152,8 @@
 }
 
 .hero-weather-block {
+  min-width: 0;
+  width: 100%;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
@@ -140,6 +163,7 @@
   display: flex;
   flex-direction: row;
   align-items: center;
+  justify-content: flex-end;
   line-height: 0.95;
 }
 
@@ -158,6 +182,10 @@
   font-weight: 500;
   color: var(--text-primary);
   text-shadow: var(--hero-sub-shadow);
+}
+
+.hero-weather-details {
+  max-width: 100%;
 }
 
 .hero-meta-row {
@@ -308,7 +336,7 @@
 }
 
 .insights-forecast {
-  flex: 1.1;
+  flex: 1.25;
   min-width: 0;
   min-height: 0;
   width: 100%;
@@ -317,7 +345,7 @@
 }
 
 .insights-atmosphere {
-  flex: 0.9;
+  flex: 0.75;
   min-width: 0;
   min-height: 0;
   width: 100%;
@@ -467,12 +495,15 @@
   display: flex;
   flex-direction: row;
   align-items: center;
-  margin-bottom: 14px;
+  margin-bottom: 8px;
 }
 
 .atmos-metric-box {
   flex: 1;
   min-width: 0;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
 }
 
 .atmos-metric-divider {
@@ -486,7 +517,7 @@
   font-size: 14px;
   font-weight: 500;
   color: var(--text-muted);
-  margin-bottom: 4px;
+  margin-right: 10px;
   white-space: nowrap;
 }
 
