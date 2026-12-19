@@ -52,11 +52,44 @@ const PAGES = [
     name: 'weather',
     slide: 0,
     query: '',
-    readyExpr: `Boolean(
-      document.querySelector('.hero-temp') &&
-      document.querySelector('.atmos-metric-num') &&
-      document.querySelectorAll('.city-card-temp').length >= 4
-    )`,
+    readyExpr: `(() => {
+      const grid = document.querySelector('.daily-grid');
+      const forecast = document.querySelector('.insights-forecast');
+      const atmosphere = document.querySelector('.insights-atmosphere');
+      const days = Array.from(document.querySelectorAll('.daily-col'));
+      if (
+        !document.querySelector('.hero-temp') ||
+        !document.querySelector('.atmos-metric-num') ||
+        document.querySelector('.city-card') ||
+        !grid ||
+        !forecast ||
+        !atmosphere ||
+        days.length < 10 ||
+        grid.scrollWidth <= grid.clientWidth
+      ) {
+        return false;
+      }
+      const gridRect = grid.getBoundingClientRect();
+      const forecastRect = forecast.getBoundingClientRect();
+      const atmosphereRect = atmosphere.getBoundingClientRect();
+      const visibleDays = days.slice(0, 7);
+      return (
+        Math.abs(atmosphereRect.width - forecastRect.width) < 1 &&
+        forecastRect.bottom <= atmosphereRect.top &&
+        forecastRect.width > gridRect.width &&
+        days[7].getBoundingClientRect().left >= gridRect.right - 1 &&
+        visibleDays.every((day, index) => {
+          const rect = day.getBoundingClientRect();
+          return (
+            rect.width > 0 &&
+            rect.left >= gridRect.left - 1 &&
+            rect.right <= gridRect.right + 1 &&
+            (index === 0 ||
+              rect.left >= visibleDays[index - 1].getBoundingClientRect().right - 1)
+          );
+        })
+      );
+    })()`,
     settleMs: 1600,
   },
   {
@@ -423,10 +456,10 @@ async function main() {
       stdio: 'inherit',
     });
 
-    // Disable automatic night dimming/ambient so main dashboards stay bright
-    // regardless of the local clock (?demo=ambient still forces ambient mode).
+    // Keep screenshots on their requested dashboard and force a bright display.
     const cfg = JSON.parse(fs.readFileSync(CONFIG_PATH, 'utf8'));
     cfg.nightMode = { ...(cfg.nightMode || {}), enabled: false };
+    cfg.carousel = { ...(cfg.carousel || {}), autoRotate: false };
     fs.writeFileSync(tmpConfigPath, JSON.stringify(cfg, null, 2));
 
     const apiPort = await getFreePort();

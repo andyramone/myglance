@@ -573,26 +573,13 @@
     font-size: 18px;
   }
 
-  .weather-slide .insights-band {
-    flex: 1;
-    flex-direction: column;
-    min-height: 0;
-    margin-top: 10px;
-  }
-
   .weather-slide .insights-card {
     padding: 12px 20px;
     justify-content: space-between;
   }
 
-  .weather-slide .insights-forecast {
-    flex: 1.1;
-    margin-right: 0;
-    margin-bottom: 10px;
-  }
-
-  .weather-slide .insights-atmosphere {
-    flex: 0.9;
+  .weather-slide .insights-band {
+    margin-top: 10px;
   }
 
   .weather-slide .insights-title {
@@ -658,7 +645,4 @@
     font-size: 18px;
   }
 
-  .weather-slide .cities-grid {
-    display: none;
-  }
 }
