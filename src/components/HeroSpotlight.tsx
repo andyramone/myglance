@@ -276,17 +276,7 @@ export function HeroSpotlight(props: HeroSpotlightProps) {
               <div class="hero-weather-details">
                 <div class="hero-condition">{desc.label}</div>
                 <div class="hero-meta-row">
-                  <span class="hero-meta-item">
-                    Feels {formatTemp(weather.feelsLikeC, units)}
-                  </span>
-                  <span class="hero-meta-sep">·</span>
-                  <span class="hero-meta-item">
-                    H {formatTemp(weather.highC, units)}
-                  </span>
-                  <span class="hero-meta-sep">·</span>
-                  <span class="hero-meta-item">
-                    L {formatTemp(weather.lowC, units)}
-                  </span>
+                  Feels like {formatTemp(weather.feelsLikeC, units)}
                 </div>
                 {deltaText ? (
                   <div class="hero-meta-row hero-meta-delta">{deltaText}</div>
