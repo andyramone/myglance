@@ -7,11 +7,11 @@ An ambient personal wall dashboard PWA designed for an **iPad mini 2 (iOS 12.5.7
 
 ## Screenshots
 
-Captured at the iPad mini 2's 1024×768 landscape resolution (Retina 2×).
+Captured at 1024×768 CSS pixels (Retina 2×), matching iPad mini 2 and 4 landscape.
 
 | Weather | Stocks |
 |---|---|
-| ![Weather dashboard: live clock, current conditions, 24-hour ribbon, 5-day forecast, air quality, and multi-city cards](docs/screenshots/weather.jpg) | ![Stocks dashboard: selected symbol chart with timeframes and a 20-card watchlist](docs/screenshots/stocks.jpg) |
+| ![Weather dashboard: live clock and current conditions, 24-hour ribbon, seven visible days of a swipeable 10-day forecast, and stacked air conditions](docs/screenshots/weather.jpg) | ![Stocks dashboard: selected symbol chart with timeframes and a 20-card watchlist](docs/screenshots/stocks.jpg) |
 | **Calendar** (demo mode) | **World** |
 | ![Calendar dashboard: month grid of color-coded Work, Personal, and Family events with Chinese lunar dates and US holidays, today's agenda, and a trip countdown](docs/screenshots/calendar.jpg) | ![World dashboard: day/night map with city arcs, aurora oval, ISS orbit, earthquakes, and FX currency cards](docs/screenshots/world.jpg) |
 | **Headlines** | **Photos** (demo mode) |

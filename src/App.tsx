@@ -1344,7 +1344,6 @@ function DashboardShell(props: DashboardShellProps) {
   if (activePos < 0) activePos = 0;
   var trackOffsetPx = -(activePos * viewportHeight);
   var isLightRail = activeSlide === 0 && themeMode === 'day';
-  var isMultiCityGrid = cities.length > 4;
   var cityRows: CityConfig[][] = [];
   for (var cr = 0; cr < cities.length; cr += 4) {
     cityRows.push(cities.slice(cr, cr + 4));
@@ -1368,8 +1367,7 @@ function DashboardShell(props: DashboardShellProps) {
         <section
           class={
             'carousel-slide weather-slide theme-' +
-            themeMode +
-            (isMultiCityGrid ? ' weather-slide-multi' : '')
+            themeMode
           }
           aria-hidden={activeSlide !== 0}
         >

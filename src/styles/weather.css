@@ -348,7 +348,7 @@
   min-width: 0;
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: minmax(72px, 14.285714%);
+  grid-auto-columns: 14.285714%;
   align-items: center;
   overflow-x: auto;
   overflow-y: hidden;

@@ -491,9 +491,8 @@
   }
 }
 
-/* Tablet landscape: use the available width for clear, full-width forecast
-   and conditions bands beneath the enlarged hero. */
-@media (min-width: 768px) and (max-width: 1200px) and (min-height: 600px) and (orientation: landscape) {
+/* Keep the Weather slide's iPad layout independent of reported CSS viewport size. */
+@media all {
   .weather-slide .dashboard-content {
     padding-top: calc(14px + env(safe-area-inset-top));
     padding-bottom: calc(12px + env(safe-area-inset-bottom));
@@ -512,6 +511,10 @@
     margin-bottom: 10px;
   }
 
+  .weather-slide .hero-location-row {
+    margin-bottom: 6px;
+  }
+
   .weather-slide .hero-clock-digits {
     font-size: 120px;
   }
@@ -522,6 +525,11 @@
 
   .weather-slide .hero-clock-ampm {
     font-size: 30px;
+  }
+
+  .weather-slide .hero-date {
+    margin-top: 8px;
+    font-size: 26px;
   }
 
   .weather-slide .hero-temp {
@@ -535,6 +543,11 @@
 
   .weather-slide .hero-condition {
     font-size: 24px;
+  }
+
+  .weather-slide .hero-meta-row {
+    margin-top: 5px;
+    font-size: 17px;
   }
 
   .weather-slide .hourly-ribbon {
