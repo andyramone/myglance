@@ -29,7 +29,6 @@ import { AtmosphereCanvas } from './canvas/AtmosphereCanvas';
 import { TopControls } from './components/TopControls';
 import { HeroSpotlight } from './components/HeroSpotlight';
 import { InsightsBand } from './components/InsightsBand';
-import { CityCard } from './components/CityCard';
 import { STOCKS_STORAGE_KEY, StocksDashboard } from './components/StocksDashboard';
 import { CalendarDashboard } from './components/CalendarDashboard';
 import { NEWS_STORAGE_KEY, NewsDashboard } from './components/NewsDashboard';
@@ -477,10 +476,6 @@ function DashboardShell(props: DashboardShellProps) {
     },
     [activeSlide]
   );
-
-  var _selectedState = useState<string | null>(null);
-  var selectedCityId = _selectedState[0];
-  var setSelectedCityId = _selectedState[1];
 
   // Explicit °F/°C choice saved per device; null follows config.units
   var _unitOverrideState = useState<TempUnit | null>(function () {
@@ -1067,36 +1062,11 @@ function DashboardShell(props: DashboardShellProps) {
   );
 
   var activeCity = homeCity;
-  if (selectedCityId && cities.length > 0) {
-    for (var j = 0; j < cities.length; j++) {
-      if (cities[j].id === selectedCityId) {
-        activeCity = cities[j];
-        break;
-      }
-    }
-  }
   var activeWeather = activeCity ? weatherById[activeCity.id] : undefined;
   var activeClock = getCityClock(
     nowMs,
     activeWeather ? activeWeather.utcOffsetSeconds : undefined,
     timeFormat
-  );
-
-  // Auto-return Weather spotlight to Home city after configured idle period when viewing another city
-  var homeCityId = homeCity ? homeCity.id : null;
-  useEffect(
-    function () {
-      if (!selectedCityId || !homeCityId || selectedCityId === homeCityId) {
-        return;
-      }
-      var id = window.setTimeout(function () {
-        setSelectedCityId(null);
-      }, idleResetSec * 1000);
-      return function () {
-        window.clearTimeout(id);
-      };
-    },
-    [selectedCityId, homeCityId, idleResetSec, activityTick]
   );
 
   function wakeFromAmbient() {
@@ -1209,10 +1179,6 @@ function DashboardShell(props: DashboardShellProps) {
     },
     [topThemeColor]
   );
-
-  function handleSelectCity(cityId: string) {
-    setSelectedCityId(cityId);
-  }
 
   function handleToggleAnim() {
     var next = !animEnabled;
@@ -1344,10 +1310,6 @@ function DashboardShell(props: DashboardShellProps) {
   if (activePos < 0) activePos = 0;
   var trackOffsetPx = -(activePos * viewportHeight);
   var isLightRail = activeSlide === 0 && themeMode === 'day';
-  var cityRows: CityConfig[][] = [];
-  for (var cr = 0; cr < cities.length; cr += 4) {
-    cityRows.push(cities.slice(cr, cr + 4));
-  }
 
   return (
     <div
@@ -1420,52 +1382,6 @@ function DashboardShell(props: DashboardShellProps) {
               </div>
             )}
 
-            {cityRows.length > 0 ? (
-              <section class="cities-grid" aria-label="Cities">
-                {cityRows.map(function (rowCities, rowIdx) {
-                  var rowClass =
-                    cities.length >= 4
-                      ? 'cities-row cities-row-compact'
-                      : 'cities-row';
-                  if (rowIdx > 0) {
-                    rowClass += ' cities-row-next';
-                  }
-                  return (
-                    <div class={rowClass} key={'city-row-' + String(rowIdx)}>
-                      {rowCities.map(function (city, colIdx) {
-                        var globalIdx = rowIdx * 4 + colIdx;
-                        var cityWeather = weatherById[city.id];
-                        var cityClock = getCityClock(
-                          nowMs,
-                          cityWeather ? cityWeather.utcOffsetSeconds : undefined,
-                          timeFormat
-                        );
-                        var isSelected = Boolean(
-                          activeCity && activeCity.id === city.id
-                        );
-                        return (
-                          <CityCard
-                            key={city.id}
-                            city={city}
-                            weather={cityWeather}
-                            clock={cityClock}
-                            homeDaySerial={homeClock.daySerial}
-                            homeOffsetSeconds={
-                              homeWeather ? homeWeather.utcOffsetSeconds : 0
-                            }
-                            units={units}
-                            isHome={globalIdx === 0}
-                            isSelected={isSelected}
-                            compact={cities.length >= 4}
-                            onSelect={handleSelectCity}
-                          />
-                        );
-                      })}
-                    </div>
-                  );
-                })}
-              </section>
-            ) : null}
           </main>
         </section>
         ) : null}
